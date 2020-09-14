@@ -120,6 +120,8 @@ final class Spotify: ObservableObject {
     
     /// Saves changes to `api.authorizationManager` to the keychain.
     /// This method is called every time the authorization information changes.
+    /// For example, when the access token gets automatically refreshed, (it expires after an hour)
+    /// this method will be called.
     func handleChangesToAuthorizationManager() {
         
         // Update the @Published `isAuthorized` property.
