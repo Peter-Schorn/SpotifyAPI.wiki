@@ -4,6 +4,8 @@ The authorization information is sensitive, so *never* save it to UserDefaults. 
 
 Here is a class which manages an instance of `SpotifyAPI`; It subscribes to changes to the authorization information and saves them to the keychain and provides a convenience method for authorizing the application. It also conforms to the `ObservableObject` object protocol, which means that you can use it inside of a SwiftUI view. You are strongly encouraged to create an instance of this class in the AppDelegate and inject it into the environment of your view hierarchy using the `environmentObject(_:)` view modifier.
 
+See also the full documentation for [SpotifyAPI.authorizationManagerDidChange](https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0C29authorizationManagerDidChange7Combine18PassthroughSubjectCyyts5NeverOGvp)
+
 ```swift
 import Foundation
 import Combine
