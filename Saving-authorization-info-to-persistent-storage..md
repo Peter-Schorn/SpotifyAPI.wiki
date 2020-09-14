@@ -1,1 +1,142 @@
-Welcome to the SpotifyAPI wiki!
+When creating an application that uses this library, you will probably want to save the authorization information to persistent storage so that the user does not have to login again every time the application is quit and re-launched.
+
+The authorization information is sensitive, so *never* save it to UserDefaults. Instead, you are encouraged to save it to the keychain or to encrypt it yourself and save it to a secure location. The following examples use Kishikawa's [Keychain Access](https://github.com/kishikawakatsumi/KeychainAccess) library to save the authorization information to the keychain.
+
+Here is a class which manages an instance of `SpotifyAPI`; It subscribes to changes to the authorization information and saves them to the keychain and provides a convenience method for authorizing the application. It also conforms to the `ObservableObject` object protocol, which means that you can use it inside of a SwiftUI view. You are strongly encouraged to create an instance of the class in the AppDelegate and inject it into the environment of your view hierarchy.
+
+```
+import Foundation
+import Combine
+import UIKit
+import KeychainAccess
+import SpotifyWebAPI
+
+final class Spotify: ObservableObject {
+    
+    private static let clientID = "Your client id"
+    
+    private static let clientSecret = "Your client secret"
+    
+    /// The URL that Spotify will redirect to after the user either
+    /// authorizes or denies authorization for your application.
+    static let authRedirectURL = URL(string: "psspotifyapi://login")!
+    
+    /// A cryptographically-secure random string.
+    static let authorizationState: String = {
+        var bytes = NSMutableData(length: 32)!
+        _ = SecRandomCopyBytes(
+            kSecRandomDefault,
+            bytes.length,
+            UnsafeMutableRawPointer(bytes.mutableBytes)
+        )
+        return bytes.base64EncodedString()
+    }()
+    
+    /**
+     This property provides a convenient way for the user interface
+     to be updated based on whether the user has logged in with their
+     Spotify account yet.
+     
+     For example, you could use this property disable UI elements that require
+     the user to be logged in.
+     */
+    @Published var isAuthorized = false
+
+    /// The keychain to store the authorization information in.
+    let keychain = Keychain(service: "Peter-Schorn.SpotifyAPIApp")
+    
+    var cancellables: [AnyCancellable] = []
+    
+    init() {
+        
+        // MARK: Important: Subscribe to `authorizationManagerDidChange` BEFORE
+        // MARK: retrieving `authorizationManager` from persistent storage
+        self.api.authorizationManagerDidChange
+            // We must receive on the main thread because we are
+            // updating the @Published `isAuthorized` property.
+            .receive(on: RunLoop.main)
+            .sink(receiveValue: handleChangesToAuthorizationManager)
+            .store(in: &cancellables)
+        
+        // Check to see if the authorization information is saved in
+        // the keychain.
+        if let authManagerData = keychain[data: "authorizationManager"] {
+            do {
+                // Try to decode the data.
+                let authorizationManager = try JSONDecoder().decode(
+                    AuthorizationCodeFlowManager.self,
+                    from: authManagerData
+                )
+                
+                // This assignment triggers the didSet property observer
+                // of `SpotifyAPI.authorizationManager`, which causes
+                // `authorizationManagerDidChange` to emit a signal,
+                // meaning that `handleChangesToAuthorizationManager will be
+                // called. Note that if you had subscribed to
+                // `authorizationManagerDidChange` after this line,
+                // then `handleChangesToAuthorizationManager` would not
+                // have been called and the @Published `isAuthorized` property
+                // would not have been properly updated.
+                self.api.authorizationManager = authorizationManager
+                
+            } catch {
+                print("could not decode authorizationManager from data:\n\(error)")
+            }
+        }
+        
+    }
+    
+    /// An instance of `SpotifyAPI` that you use to make requests to
+    /// the Spotify web API.
+    let api = SpotifyAPI(
+        authorizationManager: AuthorizationCodeFlowManager(
+            clientId: Spotify.clientID, clientSecret: Spotify.clientSecret
+        )
+    )
+    
+    /// A convenience method that creates the authorization URL
+    /// and opens it in the browser. You could also configure it to accept
+    /// parameters for the authorization scopes.
+    func authorize() {
+
+        let url = api.authorizationManager.makeAuthorizationURL(
+            redirectURI: Self.authRedirectURL,
+            showDialog: true,
+            // This same value **MUST** be provided for the state parameter of
+            // `authorizationManager.requestAccessAndRefreshTokens(redirectURIWithQuery:state:)`.
+            // Otherwise, an error will be thrown.
+            state: Self.authorizationState,
+            scopes: [
+                .userReadPlaybackState, .userReadEmail, .userLibraryModify
+            ]
+        )!
+        
+        // You can open the URL however you like. For example, you could open
+        // it in a web view instead of the browser.
+        // See https://developer.apple.com/documentation/webkit/wkwebview
+        UIApplication.shared.open(url)
+        
+    }
+    
+    /// Saves changes to `api.authorizationManager` to the keychain.
+    /// This method is called everytime the authorization information
+    /// is changes.
+    func handleChangesToAuthorizationManager() {
+        
+        // Update the @Published `isAuthorized` property.
+        self.isAuthorized = self.api.authorizationManager.isAuthorized()
+        
+        do {
+            // Encode the authorization manager to data.
+            let authManagerData = try JSONEncoder().encode(api.authorizationManager)
+            // Save the data to the keychain.
+            keychain[data: "authorizationManager"] = authManagerData
+            
+        } catch {
+            print("couldn't encode authorizationManager for storage:\n\(error)")
+        }
+        
+    }
+    
+}
+```
