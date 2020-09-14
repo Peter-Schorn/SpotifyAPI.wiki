@@ -2,9 +2,9 @@ When creating an application that uses this library, you will probably want to s
 
 The authorization information is sensitive, so *never* save it to UserDefaults. Instead, you are encouraged to save it to the keychain or to encrypt it yourself and save it to a secure location. The following examples use Kishikawa's [Keychain Access](https://github.com/kishikawakatsumi/KeychainAccess) library to save the authorization information to the keychain.
 
-Here is a class which manages an instance of `SpotifyAPI`; It subscribes to changes to the authorization information and saves them to the keychain and provides a convenience method for authorizing the application. It also conforms to the `ObservableObject` object protocol, which means that you can use it inside of a SwiftUI view. You are strongly encouraged to create an instance of the class in the AppDelegate and inject it into the environment of your view hierarchy.
+Here is a class which manages an instance of `SpotifyAPI`; It subscribes to changes to the authorization information and saves them to the keychain and provides a convenience method for authorizing the application. It also conforms to the `ObservableObject` object protocol, which means that you can use it inside of a SwiftUI view. You are strongly encouraged to create an instance of this class in the AppDelegate and inject it into the environment of your view hierarchy using the `environmentObject(_:)` view modifier.
 
-```
+```swift
 import Foundation
 import Combine
 import UIKit
@@ -119,8 +119,7 @@ final class Spotify: ObservableObject {
     }
     
     /// Saves changes to `api.authorizationManager` to the keychain.
-    /// This method is called everytime the authorization information
-    /// is changes.
+    /// This method is called every time the authorization information changes.
     func handleChangesToAuthorizationManager() {
         
         // Update the @Published `isAuthorized` property.
