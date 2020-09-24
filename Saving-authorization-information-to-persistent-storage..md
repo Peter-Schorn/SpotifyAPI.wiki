@@ -1,10 +1,16 @@
 When creating an application that uses this library, you will probably want to save the authorization information to persistent storage so that the user does not have to login again every time the application is quit and re-launched.
 
-The authorization information is sensitive, so *never* save it to UserDefaults. Instead, you are encouraged to save it to the keychain or to encrypt it yourself and save it to a secure location. The following examples use Kishikawa's [Keychain Access](https://github.com/kishikawakatsumi/KeychainAccess) library to save the authorization information to the keychain.
+The `authorizationManager` property of the `SpotifyAPI` class is what contains the authorization information. It always conforms to `Codable`. It is this property that you should encode to data using a `JSONEncoder` and save to persistent storage. You can then retrieve this data from persistent storage at a later time and decode it using a `JSONDecoder`. Note that the `authorizationManager` property is a mutable `var` property; you can retrieve the authorization information from storage as many times as you need to and assign it to this property.
+
+The authorization information is sensitive, so *never* save it to UserDefaults. Instead, you are encouraged to save it to the keychain or to encrypt it yourself and save it to a secure location. 
+
+The following examples use Kishikawa's [Keychain Access](https://github.com/kishikawakatsumi/KeychainAccess) library to save the authorization information to the keychain.
 
 Here is a class which manages an instance of `SpotifyAPI`; It subscribes to changes to the authorization information and saves them to the keychain and provides a convenience method for authorizing the application. It also conforms to the `ObservableObject` object protocol, which means that you can use it inside of a SwiftUI view. You are strongly encouraged to create an instance of this class in the AppDelegate and inject it into the environment of your view hierarchy using the `environmentObject(_:)` view modifier.
 
 See also the full documentation for [SpotifyAPI.authorizationManagerDidChange](https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0C29authorizationManagerDidChange7Combine18PassthroughSubjectCyyts5NeverOGvp).
+
+You should also check out this [example app](https://github.com/Peter-Schorn/SpotifyAPIExampleApp), which uses this class.
 
 ```swift
 import Foundation
