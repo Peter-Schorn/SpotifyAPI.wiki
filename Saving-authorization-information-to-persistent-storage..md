@@ -90,15 +90,17 @@ final class Spotify: ObservableObject {
                     from: authManagerData
                 )
                 
-                // This assignment triggers the didSet property observer
-                // of `SpotifyAPI.authorizationManager`, which causes
-                // `authorizationManagerDidChange` to emit a signal,
-                // meaning that `handleChangesToAuthorizationManager will be
-                // called. Note that if you had subscribed to
-                // `authorizationManagerDidChange` after this line,
-                // then `handleChangesToAuthorizationManager` would not
-                // have been called and the @Published `isAuthorized` property
-                // would not have been properly updated.
+                /*
+                 This assignment causes `authorizationManagerDidChange` 
+                 to emit a signal, meaning that 
+                 `handleChangesToAuthorizationManager` will be called. 
+
+                 Note that if you had subscribed to
+                 `authorizationManagerDidChange` after this line,
+                 then `handleChangesToAuthorizationManager` would not
+                 have been called and the @Published `isAuthorized` property
+                 would not have been properly updated.
+                 */
                 self.api.authorizationManager = authorizationManager
                 
             } catch {
