@@ -2,6 +2,8 @@ When creating an application that uses this library, you will probably want to s
 
 The `authorizationManager` property of the `SpotifyAPI` class is what contains the authorization information. It always conforms to `Codable`. It is this property that you should encode to data using a `JSONEncoder` and save to persistent storage. You can then retrieve this data from persistent storage at a later time and decode it using a `JSONDecoder`. Note that the `authorizationManager` property is a mutable `var` property; you can retrieve the authorization information from storage as many times as you need to and assign it to this property.
 
+You must keep in mind the fact that the access token expires after an hour. This library automatically refreshes the access token when necessary, so you shouldn't have to worry about refreshing it manually, although you do have to make sure that you re-save the authorizationManager property to persistent storage every time this happens. This is why SpotifyAPI has an `authorizationManagerDidChange` `PassthroughSubject`, which emits any time that the authorization manager changes. Subscribe to this subject so that you can re-save `authorizationManager` to persistent storage every time this subject emits.
+
 The authorization information is sensitive, so *never* save it to UserDefaults. Instead, you are encouraged to save it to the keychain or to encrypt it yourself and save it to a secure location. 
 
 The following examples use Kishikawa's [Keychain Access](https://github.com/kishikawakatsumi/KeychainAccess) library to save the authorization information to the keychain.
