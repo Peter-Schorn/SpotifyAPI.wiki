@@ -4,13 +4,13 @@ The `authorizationManager` property of the `SpotifyAPI` class is what contains t
 
 You must keep in mind the fact that the access token expires after an hour. This library automatically refreshes the access token when necessary, so you shouldn't have to worry about refreshing it manually, although you do have to make sure that you re-save the `authorizationManager` property to persistent storage every time this happens. This is why SpotifyAPI has an `authorizationManagerDidChange` `PassthroughSubject`, which emits any time that the authorization manager changes. Subscribe to this subject so that you can re-save `authorizationManager` to persistent storage every time this subject emits.
 
+See also the full documentation for [SpotifyAPI.authorizationManagerDidChange](https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0C29authorizationManagerDidChange7Combine18PassthroughSubjectCyyts5NeverOGvp).
+
 The authorization information is sensitive, so *never* save it to UserDefaults. Instead, you are encouraged to save it to the keychain or to encrypt it yourself and save it to a secure location. 
 
 The following examples use Kishikawa's [Keychain Access](https://github.com/kishikawakatsumi/KeychainAccess) library to save the authorization information to the keychain.
 
 Here is a class which manages an instance of `SpotifyAPI`; It subscribes to changes to the authorization information and saves them to the keychain and provides a convenience method for authorizing the application. It also conforms to the `ObservableObject` object protocol, which means that you can use it inside of a SwiftUI view. You are strongly encouraged to create an instance of this class in the AppDelegate and inject it into the environment of your view hierarchy using the `environmentObject(_:)` view modifier.
-
-See also the full documentation for [SpotifyAPI.authorizationManagerDidChange](https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0C29authorizationManagerDidChange7Combine18PassthroughSubjectCyyts5NeverOGvp).
 
 You should also check out this [example app](https://github.com/Peter-Schorn/SpotifyAPIExampleApp), which uses this class.
 
