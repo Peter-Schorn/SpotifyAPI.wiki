@@ -23,10 +23,10 @@ import SpotifyWebAPI
 
 final class Spotify: ObservableObject {
     
-    private static let clientID: String = {
-        if let clientID = ProcessInfo.processInfo
+    private static let clientId: String = {
+        if let clientId = ProcessInfo.processInfo
                 .environment["client_id"] {
-            return clientID
+            return clientId
         }
         fatalError("Could not find 'client_id' in environment variables")
     }()
@@ -114,7 +114,7 @@ final class Spotify: ObservableObject {
     /// the Spotify web API.
     let api = SpotifyAPI(
         authorizationManager: AuthorizationCodeFlowManager(
-            clientId: Spotify.clientID, clientSecret: Spotify.clientSecret
+            clientId: Spotify.clientId, clientSecret: Spotify.clientSecret
         )
     )
     
