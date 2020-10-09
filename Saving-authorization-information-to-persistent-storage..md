@@ -21,6 +21,16 @@ import UIKit
 import KeychainAccess
 import SpotifyWebAPI
 
+/**
+ Manages an instance of `SpotifyAPI` and provides convenience
+ methods for authorizing your application.
+ 
+ It also handles changes to the authorization manager and saves them to
+ persistent storage.
+ 
+ Conforms to the `ObservableObject` protocol, so you can use it in a SwiftUI
+ `View` to update the user interface.
+ */
 final class Spotify: ObservableObject {
     
     private static let clientId: String = {
@@ -118,12 +128,17 @@ final class Spotify: ObservableObject {
         )
     )
     
-    /// A convenience method that creates the authorization URL
-    /// and opens it in the browser. You could also configure it to accept
-    /// parameters for the authorization scopes.
+   
+    /**
+     A convenience method that creates the authorization URL
+     and opens it in the browser.
+    
+     You could also configure it to accept parameters for the
+     authorization scopes.
+     */
     func authorize() {
 
-        let url = api.authorizationManager.makeAuthorizationURL(
+        let authorizationURL = api.authorizationManager.makeAuthorizationURL(
             redirectURI: Self.authRedirectURL,
             showDialog: true,
             // This same value **MUST** be provided for the state parameter of
@@ -138,14 +153,18 @@ final class Spotify: ObservableObject {
         // You can open the URL however you like. For example, you could open
         // it in a web view instead of the browser.
         // See https://developer.apple.com/documentation/webkit/wkwebview
-        UIApplication.shared.open(url)
+        UIApplication.shared.open(authorizationURL)
         
     }
     
-    /// Saves changes to `api.authorizationManager` to the keychain.
-    /// This method is called every time the authorization information changes.
-    /// For example, when the access token gets automatically refreshed, (it expires after an hour)
-    /// this method will be called.
+        
+    /**
+     Saves changes to `api.authorizationManager` to the keychain.
+     
+     This method is called every time the authorization information changes.
+     For example, when the access token gets automatically refreshed,
+     (it expires after an hour) this method will be called.
+     */
     func handleChangesToAuthorizationManager() {
         
         // Update the @Published `isAuthorized` property.
