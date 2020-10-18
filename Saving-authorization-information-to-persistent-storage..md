@@ -56,16 +56,8 @@ final class Spotify: ObservableObject {
     static let authRedirectURL = URL(string: "psspotifyapi://login")!
     
     /// A cryptographically-secure random string.
-    static let authorizationState: String = {
-        var bytes = NSMutableData(length: 32)!
-        _ = SecRandomCopyBytes(
-            kSecRandomDefault,
-            bytes.length,
-            UnsafeMutableRawPointer(bytes.mutableBytes)
-        )
-        return bytes.base64EncodedString()
-    }()
-    
+    let authorizationState = String.randomURLSafe(length: 32)
+
     /**
      This property provides a convenient way for the user interface
      to be updated based on whether the user has logged in with their
@@ -146,7 +138,7 @@ final class Spotify: ObservableObject {
             // This same value **MUST** be provided for the state parameter of
             // `authorizationManager.requestAccessAndRefreshTokens(redirectURIWithQuery:state:)`.
             // Otherwise, an error will be thrown.
-            state: Self.authorizationState,
+            state: self.authorizationState,
             scopes: [
                 .userReadPlaybackState, .userReadEmail, .userLibraryModify
             ]
