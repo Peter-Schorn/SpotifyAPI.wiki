@@ -77,6 +77,14 @@ final class Spotify: ObservableObject {
 
     /// The keychain to store the authorization information in.
     let keychain = Keychain(service: "Peter-Schorn.SpotifyAPIApp")
+
+    /// An instance of `SpotifyAPI` that you use to make requests to
+    /// the Spotify web API.
+    let api = SpotifyAPI(
+        authorizationManager: AuthorizationCodeFlowManager(
+            clientId: Spotify.clientId, clientSecret: Spotify.clientSecret
+        )
+    )    
     
     var cancellables: [AnyCancellable] = []
     
@@ -111,6 +119,9 @@ final class Spotify: ObservableObject {
                  then `handleChangesToAuthorizationManager()` would not
                  have been called and the @Published `isAuthorized` property
                  would not have been properly updated.
+
+                 We do not need to update `self.isAuthorized` here because that is
+                 already handled in `handleChangesToAuthorizationManager()`.
                  */
                 self.api.authorizationManager = authorizationManager
                 
@@ -119,17 +130,8 @@ final class Spotify: ObservableObject {
             }
         }
         
-    }
-    
-    /// An instance of `SpotifyAPI` that you use to make requests to
-    /// the Spotify web API.
-    let api = SpotifyAPI(
-        authorizationManager: AuthorizationCodeFlowManager(
-            clientId: Spotify.clientId, clientSecret: Spotify.clientSecret
-        )
-    )
-    
-   
+    }    
+
     /**
      A convenience method that creates the authorization URL and opens it
      in the browser.
@@ -157,8 +159,7 @@ final class Spotify: ObservableObject {
         UIApplication.shared.open(authorizationURL)
         
     }
-    
-        
+       
     /**
      Saves changes to `api.authorizationManager` to the keychain.
      
@@ -177,11 +178,15 @@ final class Spotify: ObservableObject {
         do {
             // Encode the authorization information to data.
             let authManagerData = try JSONEncoder().encode(api.authorizationManager)
+            
             // Save the data to the keychain.
             keychain[data: "authorizationManager"] = authManagerData
             
         } catch {
-            print("couldn't encode authorizationManager for storage:\n\(error)")
+            print(
+                "couldn't encode authorizationManager for storage " +
+                "in the keychain:\n\(error)"
+            )
         }
         
     }
