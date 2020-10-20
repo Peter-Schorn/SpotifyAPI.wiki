@@ -24,14 +24,11 @@ import KeychainAccess
 import SpotifyWebAPI
 
 /**
- Manages an instance of `SpotifyAPI` and provides convenience
- methods for authorizing your application.
+ A helper class that wraps around an instance of `SpotifyAPI`
+ and provides convenience methods for authorizing your application.
  
- It also handles changes to the authorization manager and saves them to
- persistent storage.
- 
- Conforms to the `ObservableObject` protocol, so you can use it in a SwiftUI
- `View` to update the user interface.
+ Its most important role is to handle changes to the authorzation
+ information and save them to persistent storage in the keychain.
  */
 final class Spotify: ObservableObject {
     
@@ -55,10 +52,18 @@ final class Spotify: ObservableObject {
     /// authorizes or denies authorization for your application.
     static let authRedirectURL = URL(string: "psspotifyapi://login")!
     
-    /// A cryptographically-secure random string.
-    let authorizationState = String.randomURLSafe(length: 32)
+    /// A cryptographically-secure random string used to ensure
+    /// than an incoming redirect from Spotify was the result of a request
+    /// made by this app, and not an attacker. **This value should be regenerated**
+    /// **after each authorization process completes.**
+    var authorizationState = String.randomURLSafe(length: 32)
 
     /**
+     Whether or not the application has been authorized. If `true`,
+     then you can begin making requests to the Spotify web API
+     using the `api` property of this class, which contains an instance
+     of `SpotifyAPI`.
+     
      This property provides a convenient way for the user interface
      to be updated based on whether the user has logged in with their
      Spotify account yet.
@@ -124,11 +129,11 @@ final class Spotify: ObservableObject {
     
    
     /**
-     A convenience method that creates the authorization URL
-     and opens it in the browser.
-    
-     You could also configure it to accept parameters for the
-     authorization scopes.
+     A convenience method that creates the authorization URL and opens it
+     in the browser.
+
+     You could also configure it to accept parameters for the authorization 
+     scopes
      */
     func authorize() {
 
@@ -155,9 +160,12 @@ final class Spotify: ObservableObject {
     /**
      Saves changes to `api.authorizationManager` to the keychain.
      
-     This method is called every time the authorization information changes.
-     For example, when the access token gets automatically refreshed,
-     (it expires after an hour) this method will be called.
+     This method is called every time the authorization information changes. For
+     example, when the access token gets automatically refreshed, (it expires after
+     an hour) this method will be called.
+     
+     It will also be called after the access and refresh tokens are retrieved using
+     `requestAccessAndRefreshTokens(redirectURIWithQuery:state:)`.     
      */
     func handleChangesToAuthorizationManager() {
         
@@ -165,7 +173,7 @@ final class Spotify: ObservableObject {
         self.isAuthorized = self.api.authorizationManager.isAuthorized()
         
         do {
-            // Encode the authorization manager to data.
+            // Encode the authorization information to data.
             let authManagerData = try JSONEncoder().encode(api.authorizationManager)
             // Save the data to the keychain.
             keychain[data: "authorizationManager"] = authManagerData
