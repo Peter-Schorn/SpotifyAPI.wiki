@@ -64,6 +64,8 @@ final class Spotify: ObservableObject {
      using the `api` property of this class, which contains an instance
      of `SpotifyAPI`.
      
+     This property is updated in `handleChangesToAuthorizationManager()`.
+
      This property provides a convenient way for the user interface
      to be updated based on whether the user has logged in with their
      Spotify account yet.
@@ -102,11 +104,11 @@ final class Spotify: ObservableObject {
                 /*
                  This assignment causes `authorizationManagerDidChange` 
                  to emit a signal, meaning that 
-                 `handleChangesToAuthorizationManager` will be called. 
+                 `handleChangesToAuthorizationManager()` will be called. 
 
                  Note that if you had subscribed to
                  `authorizationManagerDidChange` after this line,
-                 then `handleChangesToAuthorizationManager` would not
+                 then `handleChangesToAuthorizationManager()` would not
                  have been called and the @Published `isAuthorized` property
                  would not have been properly updated.
                  */
