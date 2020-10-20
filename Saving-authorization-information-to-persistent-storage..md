@@ -10,7 +10,7 @@ The authorization information is sensitive, so *never* save it to UserDefaults. 
 
 The following examples use Kishikawa's [Keychain Access](https://github.com/kishikawakatsumi/KeychainAccess) library to save the authorization information to the keychain.
 
-Here is a class which manages an instance of `SpotifyAPI`; It subscribes to changes to the authorization information and saves them to the keychain and provides a convenience method for authorizing the application. It also conforms to the `ObservableObject` object protocol, which means that you can use it inside of a SwiftUI view. 
+Here is a class which manages an instance of `SpotifyAPI`; it uses `AuthorizationCodeFlowManager` for the authorization process, but similar steps apply to the other authorization managers as well. It subscribes to changes to the authorization information and saves them to the keychain and provides a convenience method for authorizing the application. It also conforms to the `ObservableObject` object protocol, which means that you can use it inside of a SwiftUI view. 
 
 You are strongly encouraged to inject an instance of this class into the root of your view hierarchy as an environment object using the `environmentObject(_:)` view modifier.
 
