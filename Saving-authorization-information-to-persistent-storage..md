@@ -2,7 +2,7 @@ When creating an application that uses this library, you will probably want to s
 
 The `authorizationManager` property of the `SpotifyAPI` class is what contains the authorization information. It always conforms to `Codable`. It is this property that you should encode to data using a `JSONEncoder` and save to persistent storage. You can then retrieve this data from persistent storage at a later time and decode it using a `JSONDecoder`. Note that the `authorizationManager` property is a mutable `var` property; you can retrieve the authorization information from storage as many times as you need to and assign it to this property.
 
-You must keep in mind the fact that the access token expires after an hour. This library automatically refreshes the access token when necessary, so you shouldn't have to worry about refreshing it manually, although you do have to make sure that you re-save the `authorizationManager` property to persistent storage every time this happens. This is why SpotifyAPI has an `authorizationManagerDidChange` `PassthroughSubject`, which emits any time that the authorization information changes. Subscribe to this subject so that you can re-save `authorizationManager` to persistent storage every time this subject emits.
+You must keep in mind the fact that the access token expires after an hour. This library automatically refreshes the access token when necessary, so you shouldn't have to worry about refreshing it manually, although you do have to make sure that you re-save the `authorizationManager` property to persistent storage every time this happens. This is why `SpotifyAPI` has an `authorizationManagerDidChange` `PassthroughSubject`, which emits any time that the authorization information changes. Subscribe to this publisher so that you can re-save `authorizationManager` to persistent storage every time this publisher emits. `SpotifyAPI` also has an `authorizationManagerDidDeauthorize` `PassthroughSubject` that emits whenever `SpotifyAPI.authorizationManager.deauthorize()` is called. Subscribe to this publisher in order to remove the authorization information from persistent storage.
 
 See also the full documentation for [SpotifyAPI.authorizationManagerDidChange](https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0C29authorizationManagerDidChange7Combine18PassthroughSubjectCyyts5NeverOGvp).
 
@@ -48,6 +48,10 @@ final class Spotify: ObservableObject {
         fatalError("Could not find 'client_secret' in environment variables")
     }()
     
+    /// The key in the keychain that is used to store the authorization
+    /// information: "authorizationManager".
+    static let authorizationManagerKey = "authorizationManager"
+
     /// The URL that Spotify will redirect to after the user either
     /// authorizes or denies authorization for your application.
     static let authRedirectURL = URL(string: "psspotifyapi://login")!
@@ -64,19 +68,20 @@ final class Spotify: ObservableObject {
      using the `api` property of this class, which contains an instance
      of `SpotifyAPI`.
      
-     This property is updated in `handleChangesToAuthorizationManager()`.
-
      This property provides a convenient way for the user interface
      to be updated based on whether the user has logged in with their
-     Spotify account yet.
+     Spotify account yet. For example, you could use this property disable
+     UI elements that require the user to be logged in.
      
-     For example, you could use this property disable UI elements that require
-     the user to be logged in.
+     This property is updated by `handleChangesToAuthorizationManager()`,
+     which is called every time the authorization information changes,
+     and `removeAuthorizationManagerFromKeychain()`, which is called
+     every time `SpotifyAPI.authorizationManager.deauthorize()` is called.
      */
     @Published var isAuthorized = false
 
     /// The keychain to store the authorization information in.
-    let keychain = Keychain(service: "Peter-Schorn.SpotifyAPIApp")
+    private let keychain = Keychain(service: "Peter-Schorn.SpotifyAPIApp")
 
     /// An instance of `SpotifyAPI` that you use to make requests to
     /// the Spotify web API.
@@ -84,7 +89,7 @@ final class Spotify: ObservableObject {
         authorizationManager: AuthorizationCodeFlowManager(
             clientId: Spotify.clientId, clientSecret: Spotify.clientSecret
         )
-    )    
+    )
     
     var cancellables: [AnyCancellable] = []
     
@@ -99,9 +104,14 @@ final class Spotify: ObservableObject {
             .sink(receiveValue: handleChangesToAuthorizationManager)
             .store(in: &cancellables)
         
+        self.api.authorizationManagerDidDeauthorize
+            .receive(on: RunLoop.main)
+            .sink(receiveValue: removeAuthorizationManagerFromKeychain)
+            .store(in: &cancellables)
+        
         // Check to see if the authorization information is saved in
         // the keychain.
-        if let authManagerData = keychain[data: "authorizationManager"] {
+        if let authManagerData = keychain[data: Self.authorizationManagerKey] {
             do {
                 // Try to decode the data.
                 let authorizationManager = try JSONDecoder().decode(
@@ -110,9 +120,9 @@ final class Spotify: ObservableObject {
                 )
                 
                 /*
-                 This assignment causes `authorizationManagerDidChange` 
-                 to emit a signal, meaning that 
-                 `handleChangesToAuthorizationManager()` will be called. 
+                 This assignment causes `authorizationManagerDidChange`
+                 to emit a signal, meaning that
+                 `handleChangesToAuthorizationManager()` will be called.
 
                  Note that if you had subscribed to
                  `authorizationManagerDidChange` after this line,
@@ -129,14 +139,17 @@ final class Spotify: ObservableObject {
                 print("could not decode authorizationManager from data:\n\(error)")
             }
         }
+        else {
+            print("did not find authorization information in keychain")
+        }
         
-    }    
+    }
 
     /**
      A convenience method that creates the authorization URL and opens it
      in the browser.
 
-     You could also configure it to accept parameters for the authorization 
+     You could also configure it to accept parameters for the authorization
      scopes
      */
     func authorize() {
@@ -163,12 +176,12 @@ final class Spotify: ObservableObject {
     /**
      Saves changes to `api.authorizationManager` to the keychain.
      
-     This method is called every time the authorization information changes. For
-     example, when the access token gets automatically refreshed, (it expires after
-     an hour) this method will be called.
+     This method is called every time the authorization information changes.
+     For example, when the access token gets automatically refreshed, (it
+     expires after an hour) this method will be called.
      
-     It will also be called after the access and refresh tokens are retrieved using
-     `requestAccessAndRefreshTokens(redirectURIWithQuery:state:)`.     
+     It will also be called after the access and refresh tokens are retrieved
+     using `requestAccessAndRefreshTokens(redirectURIWithQuery:state:)`.
      */
     func handleChangesToAuthorizationManager() {
         
@@ -180,7 +193,7 @@ final class Spotify: ObservableObject {
             let authManagerData = try JSONEncoder().encode(api.authorizationManager)
             
             // Save the data to the keychain.
-            keychain[data: "authorizationManager"] = authManagerData
+            keychain[data: Self.authorizationManagerKey] = authManagerData
             
         } catch {
             print(
@@ -189,6 +202,36 @@ final class Spotify: ObservableObject {
             )
         }
         
+    }
+    
+    /**
+     Removes `api.authorizationManager` from the keychain.
+     
+     This method is called every time `api.authorizationManager.deauthorize`
+     is called.
+     */
+    func removeAuthorizationManagerFromKeychain() {
+        
+        self.isAuthorized = false
+
+        do {
+            /*
+             Remove the authorization information from the keychain.
+             
+             If you don't do this, then the authorization information
+             that you just removed from memory by calling `deauthorize()`
+             will be retrieved again from persistent storage after this
+             app is quit and relaunched.
+             */
+            try keychain.remove(Self.authorizationManagerKey)
+            print("did remove authorization manager from keychain")
+            
+        } catch {
+            print(
+                "couldn't remove authorization manager " +
+                "from keychain: \(error)"
+            )
+        }
     }
     
 }
