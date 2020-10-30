@@ -1,5 +1,3 @@
-# Running the Unit Tests
-
 In order to run the unit tests, you must first retrieve a client id and client secret by going to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard/login) and creating an app. You must add the following redirect URI:
 
 ```
