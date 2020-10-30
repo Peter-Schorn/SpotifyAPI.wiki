@@ -62,7 +62,7 @@ Logs the URLs of the network requests made to Spotify and, if present, the body 
 
 As shown above, the name of the logger in the console is `APIRequest`  and the log level is `trace`; you must set `SpotifyAPI.apiRequestLogger.logLevel` to `trace` to see messages logged at this level. This applied to all of the loggers.
 
-#### `spotifyDecodeLogger`
+#### `spotifyDecodeLogger` (global)
 
 Logs messages related to the decoding of data from the Spotify web API.
 
