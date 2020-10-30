@@ -1,0 +1,92 @@
+**This article describes methods for debugging `SpotifyAPI`**
+
+To debug errors related to the decoding of data from the Spotify web API, assign a folder to `SpotifyDecodingError.dataDumpfolder`. It will automatically be initialized to the "data_dump_folder" environment variable, if it exists. When JSON data cannot be decoded into the expected response type, the raw data and a description of the decoding error will be saved to that folder. You can then upload the data to this [online JSON viewer](https://jsoneditoronline.org). See also `SpotifyDecodingError.writeToFolder`.
+
+If you believe you have encountered a bug with one of the methods in `SpotifyAPI`, click on the "Read more at the Spotify web API reference" link in the documentation comment for the method. Then, click on one of the green "TRY IT" buttons in order to try out your request directly in the Spotify web API console. If you get a different result, then you may have found a bug.
+
+## Logging
+
+This library has various loggers that can be used to aid in debugging. By default the `logLevel` of all the loggers is set to critical; no messages are logged at a critical level. In other words, this means that all logging will be disabled by default. (See [swift-log](https://github.com/apple/swift-log), the logging API that all the loggers use.) All loggers are public and you can set their log level to whatever you want.
+
+Call `SpotifyAPI.setupDebugging()` to set the log level of most of the loggers to `trace`:
+
+```swift
+public func setupDebugging() {
+
+    self.logger.logLevel = .trace
+    self.apiRequestLogger.logLevel = .trace
+    self.authDidChangeLogger.logLevel = .trace
+    
+    AuthorizationCodeFlowManagerBase.baseLogger.logLevel = .trace
+    AuthorizationCodeFlowManager.logger.logLevel = .trace
+    AuthorizationCodeFlowPKCEManager.logger.logLevel = .trace
+    ClientCredentialsFlowManager.logger.logLevel = .trace
+    
+    CurrentlyPlayingContext.logger.logLevel = .trace
+    
+    spotifyDecodeLogger.logLevel = .warning
+    
+    self.logger.trace("\(Self.self): did setup debugging")
+    
+}
+```
+
+
+
+Here is a summary of all the loggers.
+
+#### `SpotifyAPI.logger`
+
+Logs general messages for this class
+
+#### `SpotifyAPI.authDidChangeLogger`
+
+Logs a message when the any of the following publishers emit a signal:   
+
+* `authorizationManagerDidChange`
+
+* `authorizationManagerDidDeauthorize`
+
+* `authorizationManager.didChange`
+
+* `authorizationManager.didDeauthorize`   
+
+   Also logs a message in the didSet observer of `authorizationManager`.
+
+#### `SpotifyAPI.apiRequestLogger`
+
+Logs the URLs of the network requests made to Spotify and, if present, the body of the requests by converting the raw data to a string. For example:
+
+>[APIRequest: trace: apiRequest(path:queryItems:httpMethod:makeHeaders:bodyData:requiredScopes:) line 174] POST request to "https://api.spotify.com/v1/users/petervschorn/playlists"; request body:
+>{"description":"Fri, October 30, 20 at 5:10:23 AM","name":"replaceItemsInPlaylist","collaborative":true,"public":false}
+
+As shown above, the name of the logger in the console is `APIRequest`  and the log level is `trace`; you must set `SpotifyAPI.apiRequestLogger.logLevel` to `trace` to see messages logged at this level. This applied to all of the loggers.
+
+#### `spotifyDecodeLogger`
+
+Logs messages related to the decoding of data from the Spotify web API.
+
+ Set the `logLevel` to `trace` to print the raw data received from each request to the Spotify web API to the standard outuput.
+
+ Set the `logLevel` to `warning` to print various warning and error messages to the standard output.
+
+#### `AuthorizationCodeFlowManager.logger`
+
+Logs messages related to the [Authorization Code Flow](), such as when `deauthorize()`  is called, when the access and refresh tokens are retrieved, and when the tokens are refreshed.
+
+#### `AuthorizationCodeFlowPKCEManager.logger`
+
+Logs messages related to the [Authorization Code Flow with Proof Key for Code Exchange](https://developer.spotify.com/documentation/general/guides/authorization-guide/#authorization-code-flow-with-proof-key-for-code-exchange-pkce), such as when `deauthorize()`  is called, when the access and refresh tokens are retrieved, and when the tokens are refreshed.
+
+#### `ClientCredentialsFlowManager.logger`
+
+Logs messages related to the [Client Credentials Flow](https://developer.spotify.com/documentation/general/guides/authorization-guide/#client-credentials-flow), such as when `deauthorize()`  is called, and when an access token is retrieved.
+
+#### `AuthorizationCodeFlowManagerBase.baseLogger`
+
+Logs messages related to the Authorization Code Flow and the Authorization Code Flow with Proof Key for Code Exchange. Subclasses will not use this logger.
+
+#### `CurrentlyPlayingContext.logger`
+
+Logs messages for this struct, especially those involving the decoding of data into this type.
+
