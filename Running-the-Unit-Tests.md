@@ -1,4 +1,6 @@
-In order to run the unit tests, you must first retrieve a client id and client secret by going to the [Spotify Developer Dashboard](ttps://developer.spotify.com/dashboard/login) and creating an app. You must add the following redirect URI:
+# Running the Unit Tests
+
+In order to run the unit tests, you must first retrieve a client id and client secret by going to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard/login) and creating an app. You must add the following redirect URI:
 
 ```
 http://localhost
@@ -17,6 +19,6 @@ Then, open the test plan at `SpotifyAPI/Tests/SpotifyWebAPIMainTestPlan.xctestpl
 
 <a href="https://ibb.co/L9J1By2"><img src="https://i.ibb.co/F80zc1j/Screen-Shot-2020-10-30-at-6-25-28-AM.png" alt="Screen-Shot-2020-10-30-at-6-25-28-AM" border="0"></a>
 
-**In order for the tests to pass, you must have at least one active device and at least two available devices**. You can ensure that a device is active by playing content on it.
+**In order for the tests to pass, you must have at least one active Spotify device and at least two available devices**. You can ensure that a device is active by playing content on it.
 
 Select the `SpotifyAPI-Package` scheme and choose Product > Test from the menu bar in order to run the tests. Dozens of times, a URL will be opened in your browser and you will be asked to login with your Spotify account. After you log in and are redirected, paste the URL you were redirected to into the console.
