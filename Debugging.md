@@ -1,6 +1,6 @@
 **This article describes methods for debugging `SpotifyAPI`**
 
-To debug errors related to the decoding of data from the Spotify web API, assign a folder to `SpotifyDecodingError.dataDumpfolder`. It will automatically be initialized to the "data_dump_folder" environment variable, if it exists. When JSON data cannot be decoded into the expected response type, the raw data and a description of the decoding error will be saved to that folder. You can then upload the data to this [online JSON viewer](https://jsoneditoronline.org). See also `SpotifyDecodingError.writeToFolder`.
+To debug errors related to the decoding of data from the Spotify web API, assign a folder to `SpotifyDecodingError.dataDumpfolder`. It will automatically be initialized to the "data_dump_folder" environment variable, if it exists. When JSON data cannot be decoded into the expected response type, the raw data and a description of the decoding error will be saved to that folder. You can then upload the data to this [online JSON viewer](https://jsoneditoronline.org). See also `spotifyDecodeLogger` (described below) and `SpotifyDecodingError.writeToFolder`.
 
 If you believe you have encountered a bug with one of the methods in `SpotifyAPI`, click on the "Read more at the Spotify web API reference" link in the documentation comment for the method. Then, click on one of the green "TRY IT" buttons in order to try out your request directly in the Spotify web API console. If you get a different result, then you may have found a bug.
 
@@ -51,7 +51,7 @@ Logs a message when the any of the following publishers emit a signal:
 
 * `authorizationManager.didDeauthorize`   
 
-   Also logs a message in the didSet observer of `authorizationManager`.
+    Also logs a message in the didSet observer of `authorizationManager`.
 
 #### `SpotifyAPI.apiRequestLogger`
 
@@ -60,7 +60,7 @@ Logs the URLs of the network requests made to Spotify and, if present, the body 
 >[APIRequest: trace: apiRequest(path:queryItems:httpMethod:makeHeaders:bodyData:requiredScopes:) line 174] POST request to "https://api.spotify.com/v1/users/petervschorn/playlists"; request body:
 >{"description":"Fri, October 30, 20 at 5:10:23 AM","name":"replaceItemsInPlaylist","collaborative":true,"public":false}
 
-As shown above, the name of the logger in the console is `APIRequest`  and the log level is `trace`; you must set `SpotifyAPI.apiRequestLogger.logLevel` to `trace` to see messages logged at this level. This concept applies to all of the loggers.
+As shown above, the name of the logger in the console is `APIRequest`  and the log level is `trace`; you must set `SpotifyAPI.apiRequestLogger.logLevel` to `trace` to see messages logged at this level. This applies to all of the loggers.
 
 #### `spotifyDecodeLogger` (global)
 
