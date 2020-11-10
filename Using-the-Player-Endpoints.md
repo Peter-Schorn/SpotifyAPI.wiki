@@ -53,3 +53,94 @@ spotifyAPI.availableDevices()
     })
     .store(in: &cancellables)
 ```
+
+
+
+## Playback Request Examples
+
+
+
+**Play a single track with playback starting at 10 seconds:**
+
+```swift
+let track = "spotify:track:6jvqaaUtBmcnxQnf5XKzFo"
+let playbackRequest = PlaybackRequest(track, positionMS: 10_000)
+```
+
+You can also provide an episode URI to this initializer.
+
+
+
+**Play a playlist:**
+
+```swift
+let playlist = "spotify:playlist:37i9dQZF1DXaQ34lqGBfrU"
+
+let playbackRequest = PlaybackRequest(
+    context: .contextURI(playlist),
+    offset: nil
+)
+```
+
+The first track that plays will depend on the user's shuffle state.
+
+
+
+**Play a playlist starting at the second track:**
+
+```swift
+let playlist = "spotify:playlist:37i9dQZF1DXaQ34lqGBfrU"
+
+let playbackRequest = PlaybackRequest(
+    context: .contextURI(playlist),
+    offset: .position(1)  // The offset is zero-indexed
+)
+```
+
+
+
+**Play an album starting with a specific track:**
+
+```swift
+let album = "spotify:album:6QaVfG1pHYl1z15ZxkvVDW"
+let track = "spotify:track:0xIuNHHcKI1JDuBPlSwzb1"
+
+let playbackRequest = PlaybackRequest(
+    context: .contextURI(album),
+    offset: .uri(track)
+)
+```
+
+
+
+**Play a list of tracks:**
+
+```swift
+let tracks = [
+    "spotify:track:7JIV9UYKpti5xWgq6lfNNJ",  // Ode to Viceroy
+    "spotify:track:1jhtxc7ON8ZzgvWGPwWXUN",  // Baby Blue
+    "spotify:track:3JLrri1xSCui3bzITDJbkk",  // The Rain Song
+    "spotify:track:6dsq7Nt5mIFzvm5kIYNORy"   // 15 Step
+]
+
+let playbackRequest = PlaybackRequest(
+    context: .uris(tracks),
+    offset: nil
+)
+```
+
+
+
+**Play an episode within the the context of a show starting at 10 minutes:**
+
+```swift
+let show = "spotify:show:4rOoJ6Egrf8K2IrywzwOMk"
+let episode = "spotify:episode:1saFhnv5h33EWizm2yKECl"
+
+let playbackRequest = PlaybackRequest(
+    context: .contextURI(show),
+    offset: .uri(episode),
+    positionMS: 600_000
+)
+```
+
