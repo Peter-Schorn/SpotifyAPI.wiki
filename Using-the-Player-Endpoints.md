@@ -15,43 +15,58 @@ While your program is running, you can use the [available devices endpoint](http
 If you use [`SpotifyAPI.play(_:deviceId:)`](https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0CA2A0A25ScopeAuthorizationManagerRzrlE4play_8deviceId7Combine12AnyPublisherVyyts5Error_pGAA15PlaybackRequestV_SSSgtF) and leave `deviceId` as `nil`, you will get a "Player command failed: No active device found" error if there is no currently active device.  To solve this problem, you should first make a call to [`SpotifyAPI.availableDevices()`](https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0CA2A0A25ScopeAuthorizationManagerRzrlE16availableDevices7Combine12AnyPublisherVySayAA6DeviceVGs5Error_pGyF) to check if the user has any active devices (each [`Device`](https://peter-schorn.github.io/SpotifyAPI/Structs/Device.html#/s:13SpotifyWebAPI6DeviceV8isActiveSbvp) has an `isActive` boolean property). If the user does have an active device, then target that one for playback commands. If there is no active device, then just use the first device with a non-`nil` `id` and that is not restricted. A restricted device will not accept any web API commands. For example:
 
 ```swift
-var cancellables: Set<AnyCancellable> = []
+extension SpotifyAPI where AuthorizationManager: SpotifyScopeAuthorizationManager {
 
-let track = "spotify:track:6FBPOJLxUZEair6x4kLDhf"
-let playbackRequest = PlaybackRequest(track)
+    /**
+     Makes a call to `availableDevices()` and plays the content on the
+     active device if one exists. Else, plays content on the first available
+     device.
+     
+     See [Using the Player Endpints][1].
 
-spotifyAPI.availableDevices()
-    .flatMap { devices -> AnyPublisher<Void, Error> in
+     - Parameter playbackRequest: A request to play content.
 
-        let deviceId: String
+     [1]: https://github.com/Peter-Schorn/SpotifyAPI/wiki/Using-the-Player-Endpoints
+     */
+    func getAvailableDeviceThenPlay(
+        _ playbackRequest: PlaybackRequest
+    ) -> AnyPublisher<Void, Error> {
+        
+        return self.availableDevices().flatMap {
+            devices -> AnyPublisher<Void, Error> in
+    
+            // A device must have an id and must not be restricted
+            // in order to accept web API commands.
+            let usableDevices = devices.filter { device in
+                !device.isRestricted && device.id != nil
+            }
 
-        // If there is an actice device, then it's usually a good idea
-        // to use that one.
-        if let activeDeviceId = devices.first(where: { device in
-            device.isActive && !device.isRestricted && device.id != nil
-        })?.id {
-            deviceId = activeDeviceId
-        }
-        // Else, just use the first device with a non-`nil` `id` and that
-        // is not restricted. A restricted device will not accept any web
-        // API commands.
-        else if let nonActiveDeviceId = devices.first(where: { device in
-            device.id != nil && !device.isRestricted
-        })?.id {
-            deviceId = nonActiveDeviceId
-        }
-        else {
-            return SpotifyLocalError.other("no devices available")
+            // If there is an actice device, then it's usually a good idea
+            // to use that one. For example, if content is already playing,
+            // then it will be playing on the actice device. If not, then
+            // just use the first available device.
+            let device = usableDevices.first(where: \.isActive)
+                    ?? usableDevices.first
+            
+            if let deviceId = device?.id {
+                return self.play(playbackRequest, deviceId: deviceId)
+            }
+            else {
+                return SpotifyLocalError.other(
+                    "no active or available devices",
+                    localizedDescription:
+                    "There are no devices available to play content on. " +
+                    "Try opening the Spotify app on one of your devices."
+                )
                 .anyFailingPublisher()
+            }
+            
         }
-
-        return spotifyAPI.play(playbackRequest, deviceId: deviceId)
-
+        .eraseToAnyPublisher()
+        
     }
-    .sink(receiveCompletion: { completion in
-        print("completion:", completion)
-    })
-    .store(in: &cancellables)
+
+}
 ```
 
 
