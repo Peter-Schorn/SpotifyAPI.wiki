@@ -1,6 +1,6 @@
 **This article describes methods for debugging `SpotifyAPI`**
 
-To debug errors related to the decoding of data from the Spotify web API, assign a folder to `SpotifyDecodingError.dataDumpfolder`. It will automatically be initialized to the "data_dump_folder" environment variable, if it exists. When JSON data cannot be decoded into the expected response type, the raw data and a description of the decoding error will be saved to that folder. You can then upload the data to this [online JSON viewer](https://jsoneditoronline.org). See also `spotifyDecodeLogger` (described below) and `SpotifyDecodingError.writeToFolder`.
+To debug errors related to the decoding of data from the Spotify web API, assign a folder to `SpotifyDecodingError.dataDumpfolder`. It will automatically be initialized to the "DATA_DUMP_FOLDER" environment variable, if it exists. When JSON data cannot be decoded into the expected response type, the raw data and a description of the decoding error will be saved to that folder. You can then upload the data to this [online JSON viewer](https://jsoneditoronline.org). See also `spotifyDecodeLogger` (described below) and `SpotifyDecodingError.writeToFolder`.
 
 If you believe you have encountered a bug with one of the methods in `SpotifyAPI`, click on the "Read more at the Spotify web API reference" link in the documentation comment for the method. Then, click on one of the green "TRY IT" buttons in order to try out your request directly in the Spotify web API console. If you get a different result, then you may have found a bug.
 
