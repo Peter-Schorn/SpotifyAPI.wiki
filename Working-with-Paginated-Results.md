@@ -247,6 +247,5 @@ completion: finished
 [3]: https://peter-schorn.github.io/SpotifyAPI/Structs/PagingObject.html
 [4]: https://peter-schorn.github.io/SpotifyAPI/Structs/CursorPagingObject.html
 [5]: https://peter-schorn.github.io/SpotifyAPI/Extensions/Publisher.html#/s:7Combine9PublisherP13SpotifyWebAPIAD9Paginated6OutputRpzrlE11extendPages_08maxExtraI0AA03AnyB0VyAGs5Error_pGAD0cE0Cyqd__G_SiSgtAD0C20AuthorizationManagerRd__lF
-[6]: Publisher.extendPagesConcurrently(_:maxExtraPages:)
-
-[7]: Publisher.collectAndSortByOffset()
+[6]: https://peter-schorn.github.io/SpotifyAPI/Extensions/Publisher.html#/s:7Combine9PublisherP13SpotifyWebAPIAD20PagingObjectProtocol6OutputRpzrlE23extendPagesConcurrently_08maxExtraK0AA03AnyB0VyAGs5Error_pGAD0cE0Cyqd__G_SiSgtAD0C20AuthorizationManagerRd__lF
+[7]: https://peter-schorn.github.io/SpotifyAPI/Extensions/Publisher.html#/s:7Combine9PublisherP13SpotifyWebAPIAD20PagingObjectProtocol6OutputRpzrlE22collectAndSortByOffsetAA03AnyB0VySayAF_4ItemQZG7FailureQzGyF
