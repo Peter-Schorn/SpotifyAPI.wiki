@@ -15,7 +15,7 @@ Next create a JSON file with your client id and client secret in the following f
 
 Then, open the test plan at `SpotifyAPI/Tests/SpotifyWebAPIMainTestPlan.xctestplan`, select the configurations tab, and set the path to the above file for the environment variable `spotify_credentials_path`. You are also strongly encouraged to assign a folder path to the environment variable `SPOTIFY_DATA_DUMP_FOLDER`. If JSON data from the Spotify web API cannot be decoded into the expected response type, it will be saved to this folder. Don't forget to check the check boxes.
 
-<a href="https://ibb.co/L9J1By2"><img src="https://i.ibb.co/F80zc1j/Screen-Shot-2020-10-30-at-6-25-28-AM.png" alt="Screen-Shot-2020-10-30-at-6-25-28-AM" border="0"></a>
+<a href="https://ibb.co/vmgc3qB"><img src="https://i.ibb.co/S0W6tyx/Screen-Shot-2021-03-30-at-8-41-21-PM.png" alt="Screen-Shot-2021-03-30-at-8-41-21-PM" border="0"></a>
 
 **In order for the tests to pass, you must have at least one active Spotify device and at least two available devices**. You can ensure that a device is active by playing content on it.
 
