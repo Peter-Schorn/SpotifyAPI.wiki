@@ -35,7 +35,7 @@ spotifyAPI.artistAlbums(artist, country: "US", limit: 10)
     .store(in: &cancellables)
 ```
 
-Output:
+<details><summary>Output:</summary><p>
 
 ```
 received 10 albums:
@@ -79,6 +79,8 @@ Any Colour You Like [Live At The Empire Pool, Wembley, London 1974 (2011 Remaste
 completion: finished
 ```
 
+</p></details>
+
 ### Requesting Additional Pages of Results Concurrently
 
 **[`Publisher.extendPagesConcurrently(_:maxExtraPages:)`][6]**
@@ -112,7 +114,7 @@ spotifyAPI.playlistItems(playlist, limit: 5, market: "US")
     .store(in: &cancellables)
 ```
 
-Output:
+<details><summary>Output:</summary><p>
 
 ```
 received 5 tracks:
@@ -165,7 +167,7 @@ Walk On the Wild Side
 completion: finished
 ```
 
-
+</p></details>
 
 ### Collecting all Pages of results
 
@@ -195,7 +197,7 @@ spotifyAPI.albumTracks(album, market: "US", limit: 20)
     .store(in: &cancellables)
 ```
 
-output:
+<details><summary>Output:</summary><p>
 
 ```
 received 40 tracks:
@@ -242,10 +244,130 @@ Golden Slumbers / Carry That Weight - Take 17 / Instrumental / Strings & Brass O
 completion: finished
 ```
 
+</p></details>
+
+### Manually Requesting Additional Pages
+
+You can manually retrieve the next and previous page of a [`PagingObject`][3] by passing the  `next` and `previous` properties, respectively, into  [`SpotifyAPI.getFromHref(_:responseType:)`][8].
+
+```swift
+let dispatchGroup = DispatchGroup()
+
+/// The full URL to the next page of results
+var nextHref: String? = nil
+
+dispatchGroup.enter()
+spotifyAPI.currentUserTopArtists()
+    .sink(
+        receiveCompletion: { completion in
+            print("completion: \(completion)")
+            dispatchGroup.leave()
+        },
+        receiveValue: { artistsPage in
+            print("received \(artistsPage.items.count) artists:")
+            for artist in artistsPage.items {
+                print(artist.name)
+            }
+            // MARK: Retrieve the next property of the paging object
+            nextHref = artistsPage.next
+            
+        }
+    )
+    .store(in: &cancellables)
+
+dispatchGroup.wait()
+
+// request the next page if `nextHref` is non-`nil`.
+if let nextHref = nextHref {
+    
+    print("\n\nrequesting next page of artists")
+    dispatchGroup.enter()
+    spotifyAPI.getFromHref(
+        nextHref,
+        responseType: PagingObject<Artist>.self
+    )
+    .sink(
+        receiveCompletion: { completion in
+            print("completion: \(completion)")
+            dispatchGroup.leave()
+        },
+        receiveValue: { artistsPage in
+            print("received \(artistsPage.items.count) artists:")
+            for artist in artistsPage.items {
+                print(artist.name)
+            }
+            
+        }
+    )
+    .store(in: &cancellables)
+    dispatchGroup.wait()
+    
+}
+```
+
+<details><summary>Output:</summary><p>
+
+```
+received 20 artists:
+The Beatles
+Pink Floyd
+Crumb
+Radiohead
+levitation room
+Spoon
+Jimi Hendrix
+King Gizzard & The Lizard Wizard
+Mac DeMarco
+deadmau5
+Skinshape
+Led Zeppelin
+Men I Trust
+Causa Sui
+Psychedelic Porn Crumpets
+Mild High Club
+Allan Rayman
+Das Kope
+Naxatras
+The Doors
+completion: finished
+
+
+requesting next page of artists
+received 20 artists:
+Santana
+2Pac
+Childish Gambino
+The Rolling Stones
+Stevie Ray Vaughan
+The Thrills
+MF DOOM
+Cream
+Paul McCartney
+The Animals
+Sugar Candy Mountain
+Klaatu
+Allman Brothers Band
+King Krule
+King Crimson
+Motörhead
+Mazzy Star
+C418
+Speck Joliet
+Eminem
+completion: finished
+```
+
+</p></details>
+
+
+
 [1]: https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0C12artistAlbums_6groups7country5limit6offset7Combine12AnyPublisherVyAA12PagingObjectVyAA5AlbumVGs5Error_pGAA0A14URIConvertible_p_SayAA0O4TypeOGSgSSSgSiSgAYtF
 [2]: https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0CA2A0A25ScopeAuthorizationManagerRzrlE14recentlyPlayed_5limit7Combine12AnyPublisherVyAA18CursorPagingObjectVyAA11PlayHistoryVGs5Error_pGAA13TimeReferenceOSg_SiSgtF
 [3]: https://peter-schorn.github.io/SpotifyAPI/Structs/PagingObject.html
 [4]: https://peter-schorn.github.io/SpotifyAPI/Structs/CursorPagingObject.html
 [5]: https://peter-schorn.github.io/SpotifyAPI/Extensions/Publisher.html#/s:7Combine9PublisherP13SpotifyWebAPIAD9Paginated6OutputRpzrlE11extendPages_08maxExtraI0AA03AnyB0VyAGs5Error_pGAD0cE0Cyqd__G_SiSgtAD0C20AuthorizationManagerRd__lF
-[6]: https://peter-schorn.github.io/SpotifyAPI/Extensions/Publisher.html#/s:7Combine9PublisherP13SpotifyWebAPIAD20PagingObjectProtocol6OutputRpzrlE23extendPagesConcurrently_08maxExtraK0AA03AnyB0VyAGs5Error_pGAD0cE0Cyqd__G_SiSgtAD0C20AuthorizationManagerRd__lF
-[7]: https://peter-schorn.github.io/SpotifyAPI/Extensions/Publisher.html#/s:7Combine9PublisherP13SpotifyWebAPIAD20PagingObjectProtocol6OutputRpzrlE22collectAndSortByOffsetAA03AnyB0VySayAF_4ItemQZG7FailureQzGyF
+[6]: Publisher.extendPagesConcurrently(_:maxExtraPages:)
+
+[7]: Publisher.collectAndSortByOffset()
+[8]: https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0C11getFromHref_12responseType7Combine12AnyPublisherVyqd__s5Error_pGSS_qd__mtSeRd__lF
+
