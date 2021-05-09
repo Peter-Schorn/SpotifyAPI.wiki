@@ -8,7 +8,7 @@ If you believe you have encountered a bug with one of the methods in `SpotifyAPI
 
 This library has various loggers that can be used to aid in debugging. By default the `logLevel` of all the loggers is set to critical; no messages are logged at a critical level. In other words, this means that all logging will be disabled by default. (See [swift-log](https://github.com/apple/swift-log), the logging API that all the loggers use.) All loggers are public and you can set their log level to whatever you want.
 
-Call `SpotifyAPI.setupDebugging()` to set the log level of most of the loggers to `trace`
+Call `SpotifyAPI.setupDebugging()` to set the log level of most of the loggers to `trace`.
 
 Here is a summary of all the loggers.
 
