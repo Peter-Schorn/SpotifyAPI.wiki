@@ -1,4 +1,4 @@
-**This article describes methods for debugging `SpotifyAPI`**
+# Debugging
 
 To debug errors related to the decoding of data from the Spotify web API, assign a folder to `SpotifyDecodingError.dataDumpfolder`. It will automatically be initialized to the "SPOTIFY_DATA_DUMP_FOLDER" environment variable, if it exists. When JSON data cannot be decoded into the expected response type, the raw data and a description of the decoding error will be saved to that folder. You can then upload the data to this [online JSON viewer](https://jsoneditoronline.org). See also `spotifyDecodeLogger` (described below) and `SpotifyDecodingError.writeToFolder`.
 
@@ -6,11 +6,15 @@ If you believe you have encountered a bug with one of the methods in `SpotifyAPI
 
 ## Logging
 
-This library has various loggers that can be used to aid in debugging. By default the `logLevel` of all the loggers is set to critical; no messages are logged at a critical level. In other words, this means that all logging will be disabled by default. (See [swift-log](https://github.com/apple/swift-log), the logging API that all the loggers use.) All loggers are public and you can set their log level to whatever you want.
+This library has various loggers that can be used to aid in debugging. By default the `logLevel` of all the loggers is set to critical; no messages are logged at a critical level. In other words, this means that all logging will be disabled by default. All loggers are public and you can set their log level to whatever you want.
+
+In order to use your own logging backend, create a type that conforms to `LogHandler` and call `LoggingSystem.bootstrap(_:)`. Alternatively, call `SpotifyAPILogHandler.bootstrap()` in order to configure this type as the logging backend. See [swift-log](https://github.com/apple/swift-log#on-the-implementation-of-a-logging-backend-a-loghandler), the logging API that this package uses, for more information. 
 
 Call `SpotifyAPI.setupDebugging()` to set the log level of most of the loggers to `trace`.
 
 Here is a summary of all the loggers.
+
+
 
 #### `SpotifyAPI.logger`
 
@@ -47,15 +51,15 @@ Logs messages related to the decoding of data from the Spotify web API.
 
  Set the `logLevel` to `warning` to print various warning and error messages to the standard output.
 
-#### `AuthorizationCodeFlowManager.logger`
+#### `AuthorizationCodeFlowBackendManager.logger`
 
 Logs messages related to the [Authorization Code Flow](https://developer.spotify.com/documentation/general/guides/authorization-guide/#authorization-code-flow), such as when `deauthorize()`  is called, when the access and refresh tokens are retrieved, and when the tokens are refreshed.
 
-#### `AuthorizationCodeFlowPKCEManager.logger`
+#### `AuthorizationCodeFlowPKCEBackendManager.logger`
 
 Logs messages related to the [Authorization Code Flow with Proof Key for Code Exchange](https://developer.spotify.com/documentation/general/guides/authorization-guide/#authorization-code-flow-with-proof-key-for-code-exchange-pkce), such as when `deauthorize()`  is called, when the access and refresh tokens are retrieved, and when the tokens are refreshed.
 
-#### `ClientCredentialsFlowManager.logger`
+#### `ClientCredentialsFlowBackendManager.logger`
 
 Logs messages related to the [Client Credentials Flow](https://developer.spotify.com/documentation/general/guides/authorization-guide/#client-credentials-flow), such as when `deauthorize()`  is called, and when an access token is retrieved.
 
@@ -63,7 +67,30 @@ Logs messages related to the [Client Credentials Flow](https://developer.spotify
 
 Logs messages related to the Authorization Code Flow and the Authorization Code Flow with Proof Key for Code Exchange. Subclasses will not use this logger.
 
+#### `ClientCredentialsFlowClientBackend.logger`
+
+Logs messages related to retrieving the authorization information for the [Client Credentials Flow](https://developer.spotify.com/documentation/general/guides/authorization-guide/#client-credentials-flow).
+
+#### `ClientCredentialsFlowProxyBackend.logger`
+
+Logs messages related to retrieving the authorization information for the [Client Credentials Flow](https://developer.spotify.com/documentation/general/guides/authorization-guide/#client-credentials-flow).
+
+#### `AuthorizationCodeFlowClientBackend.logger`
+
+Logs messages related to retrieving the authorization information for the [Authorization Code Flow](https://developer.spotify.com/documentation/general/guides/authorization-guide/#authorization-code-flow).
+
+#### `AuthorizationCodeFlowProxyBackend.logger`
+
+Logs messages related to retrieving the authorization information for the [Authorization Code Flow](https://developer.spotify.com/documentation/general/guides/authorization-guide/#authorization-code-flow).
+
+#### `AuthorizationCodeFlowPKCEClientBackend.logger`
+
+Logs messages related to retrieving the authorization information for the [Authorization Code Flow with Proof Key for Code Exchange](https://developer.spotify.com/documentation/general/guides/authorization-guide/#authorization-code-flow-with-proof-key-for-code-exchange-pkce).
+
+#### `AuthorizationCodeFlowPKCEProxyBackend.logger`
+
+Logs messages related to retrieving the authorization information for the [Authorization Code Flow with Proof Key for Code Exchange](https://developer.spotify.com/documentation/general/guides/authorization-guide/#authorization-code-flow-with-proof-key-for-code-exchange-pkce).
+
 #### `CurrentlyPlayingContext.logger`
 
 Logs messages for this struct, especially those involving the decoding of data into this type.
-
