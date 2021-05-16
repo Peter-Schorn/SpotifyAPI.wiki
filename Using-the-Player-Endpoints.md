@@ -4,7 +4,7 @@ When performing a player command that is restricted, [`SpotifyPlayerError`](http
 * `reason`: A [player error reason](https://developer.spotify.com/documentation/web-api/reference/#object-playererrorobject), modeled by [`SpotifyPlayerError.ErrorReason`](https://peter-schorn.github.io/SpotifyAPI/Structs/SpotifyPlayerError/ErrorReason.html).
 * `statusCode`: The HTTP status code that is also returned in the response header.
 
-Unfortunately, there is a bug at the moment with the Spotify web API in which  `ErrorReason.unkown` is return in cases where a more specific error would be expected. For example, trying to skip to the previous track when there is no previous track in the context returns this error instead of `ErrorReason.noPreviousTrack`.
+Unfortunately, there is a bug at the moment with the Spotify web API in which  `ErrorReason.unknown` is return in cases where a more specific error would be expected. For example, trying to skip to the previous track when there is no previous track in the context returns this error instead of `ErrorReason.noPreviousTrack`.
 
 ## "Player command failed: No active device found"
 
@@ -24,7 +24,7 @@ extension SpotifyAPI where AuthorizationManager: SpotifyScopeAuthorizationManage
      active device if one exists. Else, plays content on the first available
      device.
      
-     See [Using the Player Endpints][1].
+     See [Using the Player Endpoints][1].
 
      - Parameter playbackRequest: A request to play content.
 
@@ -43,9 +43,9 @@ extension SpotifyAPI where AuthorizationManager: SpotifyScopeAuthorizationManage
                 !device.isRestricted && device.id != nil
             }
 
-            // If there is an actice device, then it's usually a good idea
+            // If there is an active device, then it's usually a good idea
             // to use that one. For example, if content is already playing,
-            // then it will be playing on the actice device. If not, then
+            // then it will be playing on the active device. If not, then
             // just use the first available device.
             let device = usableDevices.first(where: \.isActive)
                     ?? usableDevices.first
@@ -160,3 +160,4 @@ let playbackRequest = PlaybackRequest(
     positionMS: 600_000
 )
 ```
+
