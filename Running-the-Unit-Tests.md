@@ -43,12 +43,12 @@ There is a second test plan, `SpotifyAPIProxyServer`, which only runs the tests 
 
 ![Screen Shot 2021-04-30 at 7 36 36 AM](https://user-images.githubusercontent.com/58197311/116695905-d3db2b80-a986-11eb-8f87-ae1da7440a9a.png)
 
-This test plan runs the following tests. If your backend server doesn't support all of the authorization flows, you may disable the tests as needed.
+This test plan runs the following tests. If your backend server doesn't support all of the authorization flows, you may disable the corresponding tests.
 
 **Client Credentials Flow**
 
 - `SpotifyAPIClientCredentialsFlowProxyArtistTests`
-- `SpotifyAPIClientCredentialsFlowProxyAuthorizationTests`s
+- `SpotifyAPIClientCredentialsFlowProxyAuthorizationTests`
 - `SpotifyAPIClientCredentialsFlowProxyFollowTests`
 - `SpotifyAPIClientCredentialsFlowProxyInsufficientScopeTests`
 - `SpotifyAPIClientCredentialsFlowProxyRefreshTokensConcurrentTests`
