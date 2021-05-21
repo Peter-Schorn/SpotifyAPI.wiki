@@ -1,3 +1,5 @@
+# Running the Unit Tests
+
 In order to run the unit tests, you must first retrieve a client id and client secret by going to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard/login) and creating an app. You must add the following redirect URI:
 
 ```
@@ -36,6 +38,16 @@ Then, from the Xcode menu bar, select File > Swift Packages > Reset Package Cach
 **In order for the tests to pass, you must have at least two available Spotify devices, one of which must be active.** You can ensure that a device is active by playing content on it.
 
 Select the `SpotifyAPI-Package` scheme and choose Product > Test from the menu bar in order to run the tests. Dozens of times, a URL will be opened in your browser and you will be asked to login with your Spotify account.
+
+## Testing on Linux
+
+The `test_linux.sh` script in the root directory of this package runs the tests on linux using a docker container. You must have the following environment variables set:
+
+* `SPOTIFY_CLIENT_CREDENTIALS_FLOW_TOKENS_URL`
+* `SPOTIFY_SWIFT_TESTING_CLIENT_ID`
+* `SPOTIFY_SWIFT_TESTING_CLIENT_SECRET`
+
+At the bottom of this script is commented out code that creates an interactive docker container.
 
 ## Only Testing Your Backend Server
 
