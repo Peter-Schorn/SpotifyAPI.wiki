@@ -1,5 +1,3 @@
-# Running the Unit Tests
-
 In order to run the unit tests, you must first retrieve a client id and client secret by going to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard/login) and creating an app. You must add the following redirect URI:
 
 ```
@@ -19,7 +17,7 @@ Then, open the test plan at `SpotifyAPI/Tests/SpotifyAPIMainTestPlan.xctestplan`
 
 <a href="https://ibb.co/CmppJ8d"><img src="https://i.ibb.co/4Kwwsty/Screen-Shot-2021-05-10-at-7-13-07-PM.png" alt="Screen-Shot-2021-05-10-at-7-13-07-PM" border="0"></a>
 
-Some of the tests involve communicating with a backend server in order to retrieve the authorization information. If you don't have your own backend server, then clone and run [SpotifyAPIServer](https://github.com/Peter-Schorn/SpotifyAPIServer) during the tests. If you do have your own server, then configure the following environment variables based on the authorization flows your server supports. If your custom server doesn't support some of the authorization flows, then use the default values for the corresponding environment variables and run the SpotifyAPIServer to handle those authorization flows.
+Some of the tests involve communicating with a backend server in order to retrieve the authorization information. If you don't have your own backend server, then clone and run [SpotifyAPIServer](https://github.com/Peter-Schorn/SpotifyAPIServer) during the tests. If you do have your own server, then configure the following environment variables based on the authorization methods your server supports. If your custom server doesn't support some of the authorization methods, then you must run `SpotifyAPIServer` at the same time as your custom server to handle these authorization methods and leave the default values for the corresponding environment variables.
 
 - `SPOTIFY_AUTHORIZATION_CODE_FLOW_TOKENS_URL`
 - `SPOTIFY_AUTHORIZATION_CODE_FLOW_REFRESH_TOKENS_URL`
@@ -41,13 +39,11 @@ Select the `SpotifyAPI-Package` scheme and choose Product > Test from the menu b
 
 ## Testing on Linux
 
-The `test_linux.sh` script in the root directory of this package runs the tests on linux using a docker container. You must have the following environment variables set:
+The `test_linux.sh` script in the root directory of this package runs the tests on linux using a docker container. the `docker_linx.sh` script starts an interactive terminal session in linux. Both scripts require the following environment variables:
 
-* `SPOTIFY_CLIENT_CREDENTIALS_FLOW_TOKENS_URL`
+* `SPOTIFY_CLIENT_CREDENTIALS_FLOW_TOKENS_URL` (using a local host URL requires special configuration for it to be accessible from a docker container; see [I want to connect from a container to a service on the host](https://docs.docker.com/docker-for-mac/networking/#i-want-to-connect-from-a-container-to-a-service-on-the-host))
 * `SPOTIFY_SWIFT_TESTING_CLIENT_ID`
 * `SPOTIFY_SWIFT_TESTING_CLIENT_SECRET`
-
-At the bottom of this script is commented out code that creates an interactive docker container.
 
 ## Only Testing Your Backend Server
 
