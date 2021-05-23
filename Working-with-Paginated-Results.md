@@ -2,12 +2,14 @@ For endpoints that deal with data that is too large to fit into a single respons
 
 This library provides several convenience methods for requesting additional pages of results from a paginated type, as well as manual methods for requesting specific individual pages.
 
+## Table of Contents
+
 * **[Requesting Additional Pages of Results Serially](#requesting-additional-pages-of-results-serially)**
 * **[Requesting Additional Pages of Results Concurrently](#requesting-additional-pages-of-results-concurrently)**
 * **[Collecting all Pages of Results](#collecting-all-pages-of-results)**
 * **[Manually Requesting Specific Pages](#manually-requesting-specific-pages)**
 
-### Requesting Additional Pages of Results Serially
+## Requesting Additional Pages of Results Serially
 
 **[`Publisher.extendPages(_:maxExtraPages:)`][5]**
 
@@ -86,7 +88,7 @@ completion: finished
 
 </p></details>
 
-### Requesting Additional Pages of Results Concurrently
+## Requesting Additional Pages of Results Concurrently
 
 **[`Publisher.extendPagesConcurrently(_:maxExtraPages:)`][6]**
 
@@ -174,7 +176,7 @@ completion: finished
 
 </p></details>
 
-### Collecting all Pages of Results
+## Collecting all Pages of Results
 
 **[`Publisher.collectAndSortByOffset()`][7]**
 
@@ -251,7 +253,7 @@ completion: finished
 
 </p></details>
 
-### Manually Requesting Specific Pages
+## Manually Requesting Specific Pages
 
 You can manually retrieve the next and previous page of a [`PagingObject`][3] by passing the  `next` and `previous` properties, respectively, into  [`SpotifyAPI.getFromHref(_:responseType:)`][8].
 
