@@ -229,8 +229,7 @@ final class Spotify: ObservableObject {
             
         } catch {
             print(
-                "couldn't remove authorization manager " +
-                    "from keychain: \(error)"
+                "couldn't remove authorization manager from keychain: \(error)"
             )
         }
     }
