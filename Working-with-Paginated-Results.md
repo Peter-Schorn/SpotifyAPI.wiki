@@ -44,6 +44,7 @@ spotifyAPI.artistAlbums(artist, country: "US", limit: 10)
 
 <details><summary>Output:</summary><p>
 
+
 ```
 received 10 albums:
 ------------------------
@@ -122,6 +123,7 @@ spotifyAPI.playlistItems(playlist, limit: 5, market: "US")
 ```
 
 <details><summary>Output:</summary><p>
+
 
 ```
 received 5 tracks:
@@ -206,6 +208,7 @@ spotifyAPI.albumTracks(album, market: "US", limit: 20)
 
 <details><summary>Output:</summary><p>
 
+
 ```
 received 40 tracks:
 Come Together - 2019 Mix
@@ -261,7 +264,7 @@ You can manually retrieve the next and previous page of a [`PagingObject`][3] by
 let dispatchGroup = DispatchGroup()
 
 /// The full URL to the next page of results
-var nextHref: String? = nil
+var nextHref: URL? = nil
 
 dispatchGroup.enter()
 spotifyAPI.currentUserTopArtists()
@@ -313,6 +316,7 @@ if let nextHref = nextHref {
 ```
 
 <details><summary>Output:</summary><p>
+
 
 ```
 received 20 artists:
@@ -377,4 +381,3 @@ completion: finished
 
 [7]: Publisher.collectAndSortByOffset()
 [8]: https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0C11getFromHref_12responseType7Combine12AnyPublisherVyqd__s5Error_pGSS_qd__mtSeRd__lF
-
