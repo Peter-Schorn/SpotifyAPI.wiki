@@ -1,6 +1,11 @@
 For endpoints that deal with data that is too large to fit into a single response, such as [`SpotifyAPI.artistAlbums(_:groups:country:limit:offset:)`][1] and [`SpotifyAPI.recentlyPlayed(_:limit:)`][2], Spotify uses a [`PagingObject`][3] or a [`CursorPagingObject`][4] to split up the results into multiple pages.
 
-This library provides several convenience methods for requesting additional pages of results from a paginated type.
+This library provides several convenience methods for requesting additional pages of results from a paginated type, as well as manual methods for requesting specific individual pages.
+
+* **[Requesting Additional Pages of Results Serially](#requesting-additional-pages-of-results-serially)**
+* **[Requesting Additional Pages of Results Concurrently](#requesting-additional-pages-of-results-concurrently)**
+* **[Collecting all Pages of Results](#collecting-all-pages-of-results)**
+* **[Manually Requesting Specific Pages](#manually-requesting-specific-pages)**
 
 ### Requesting Additional Pages of Results Serially
 
@@ -169,7 +174,7 @@ completion: finished
 
 </p></details>
 
-### Collecting all Pages of results
+### Collecting all Pages of Results
 
 **[`Publisher.collectAndSortByOffset()`][7]**
 
@@ -246,7 +251,7 @@ completion: finished
 
 </p></details>
 
-### Manually Requesting Additional Pages
+### Manually Requesting Specific Pages
 
 You can manually retrieve the next and previous page of a [`PagingObject`][3] by passing the  `next` and `previous` properties, respectively, into  [`SpotifyAPI.getFromHref(_:responseType:)`][8].
 
