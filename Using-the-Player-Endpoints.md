@@ -1,3 +1,5 @@
+# Using the Player Endpoints
+
 When performing a player command that is restricted, [`SpotifyPlayerError`](https://peter-schorn.github.io/SpotifyAPI/Structs/SpotifyPlayerError.html) will be returned.  It contains the following properties:
 
 * `message`: A short description of the cause of the error.
@@ -54,7 +56,7 @@ extension SpotifyAPI where AuthorizationManager: SpotifyScopeAuthorizationManage
                 return self.play(playbackRequest, deviceId: deviceId)
             }
             else {
-                return SpotifyLocalError.other(
+                return SpotifyGeneralError.other(
                     "no active or available devices",
                     localizedDescription:
                     "There are no devices available to play content on. " +
@@ -71,11 +73,7 @@ extension SpotifyAPI where AuthorizationManager: SpotifyScopeAuthorizationManage
 }
 ```
 
-
-
 ## Playback Request Examples
-
-
 
 **Play a single track with playback starting at 10 seconds:**
 
@@ -85,8 +83,6 @@ let playbackRequest = PlaybackRequest(track, positionMS: 10_000)
 ```
 
 You can also provide an episode URI to this initializer.
-
-
 
 **Play a playlist:**
 
@@ -101,8 +97,6 @@ let playbackRequest = PlaybackRequest(
 
 The first track that plays will depend on the user's shuffle state.
 
-
-
 **Play a playlist starting at the second track:**
 
 ```swift
@@ -113,8 +107,6 @@ let playbackRequest = PlaybackRequest(
     offset: .position(1)  // The offset is zero-indexed
 )
 ```
-
-
 
 **Play an album starting with a specific track:**
 
@@ -127,8 +119,6 @@ let playbackRequest = PlaybackRequest(
     offset: .uri(track)
 )
 ```
-
-
 
 **Play a list of tracks:**
 
@@ -145,8 +135,6 @@ let playbackRequest = PlaybackRequest(
     offset: nil
 )
 ```
-
-
 
 **Play an episode within the the context of a show starting at 10 minutes:**
 
