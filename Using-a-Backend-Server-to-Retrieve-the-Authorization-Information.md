@@ -1,0 +1,22 @@
+Authorizing with Spotify directly via your frontend app exposes your client secret to the world. Instead, you can create a backend server that can securely store your client id and client secret. This server can authorize with Spotify on behalf of your frontend app. It can also encrypt the refresh token that Spotify returns before sending it back to your app, which provides an additional layer of security.
+
+Listed below are protocols for each [authorization flow](https://developer.spotify.com/documentation/general/guides/authorization-guide/#authorization-flows) that enable you customize how you retrieve the authorization information from Spotify, as well as concrete implementations of each protocol—one that communicates with Spotify directly (suffixed with "client") and one that communicates with a backend server (suffixed with "proxy"). For additional customization, you can create your own conforming types.
+
+### [`AuthorizationCodeFlowBackend`](https://peter-schorn.github.io/SpotifyAPI/Protocols/AuthorizationCodeFlowBackend.html)
+
+Used by [`AuthorizationCodeFlowBackendManager`](https://peter-schorn.github.io/SpotifyAPI/Classes/AuthorizationCodeFlowBackendManager.html) to retrieve the authorization information and refresh the access token for the [Authorization Code Flow](https://developer.spotify.com/documentation/general/guides/authorization-guide/#authorization-code-flow). Conforming types: [`AuthorizationCodeFlowClientBackend`](https://peter-schorn.github.io/SpotifyAPI/Structs/AuthorizationCodeFlowClientBackend.html) and [`AuthorizationCodeFlowProxyBackend`](https://peter-schorn.github.io/SpotifyAPI/Structs/AuthorizationCodeFlowProxyBackend.html).
+
+
+
+### [`AuthorizationCodeFlowPKCEBackend`](https://peter-schorn.github.io/SpotifyAPI/Protocols/AuthorizationCodeFlowPKCEBackend.html)
+
+Used by [`AuthorizationCodeFlowPKCEBackendManager`](https://peter-schorn.github.io/SpotifyAPI/Classes/AuthorizationCodeFlowPKCEBackendManager.html) to retrieve the authorization information and refresh the access token for the [Authorization Code Flow with Proof Key for Code Exchange](https://developer.spotify.com/documentation/general/guides/authorization-guide/#authorization-code-flow). Conforming types: [`AuthorizationCodeFlowPKCEClientBackend`](https://peter-schorn.github.io/SpotifyAPI/Structs/AuthorizationCodeFlowPKCEClientBackend.html) and [`AuthorizationCodeFlowPKCEProxyBackend`](https://peter-schorn.github.io/SpotifyAPI/Structs/AuthorizationCodeFlowPKCEProxyBackend.html).
+
+### [`ClientCredentialsFlowBackend`](https://peter-schorn.github.io/SpotifyAPI/Protocols/ClientCredentialsFlowBackend.html)
+
+Used by [`ClientCredentialsFlowBackendManager`](https://peter-schorn.github.io/SpotifyAPI/Classes/ClientCredentialsFlowBackendManager.html) to retrieve the authorization information for the [Client Credentials Flow](https://developer.spotify.com/documentation/general/guides/authorization-guide/#client-credentials-flow). Conforming types: [`ClientCredentialsFlowClientBackend`](https://peter-schorn.github.io/SpotifyAPI/Structs/ClientCredentialsFlowClientBackend.html) and [`ClientCredentialsFlowProxyBackend`](https://peter-schorn.github.io/SpotifyAPI/Structs/ClientCredentialsFlowProxyBackend.html).
+
+## SpotifyAPIServer
+
+Instead of creating your own backend server, you can use [SpotifyAPIServer](https://github.com/Peter-Schorn/SpotifyAPIServer), which can be deployed to heroku with a single click. It supports all three authorization flows described above. It is designed to be used with `AuthorizationCodeFlowProxyBackend`, `AuthorizationCodeFlowPKCEProxyBackend`, or `ClientCredentialsFlowProxyBackend`.
+
