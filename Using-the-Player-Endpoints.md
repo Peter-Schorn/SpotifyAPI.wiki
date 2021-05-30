@@ -1,5 +1,3 @@
-# Using the Player Endpoints
-
 When performing a player command that is restricted, [`SpotifyPlayerError`](https://peter-schorn.github.io/SpotifyAPI/Structs/SpotifyPlayerError.html) will be returned.  It contains the following properties:
 
 * `message`: A short description of the cause of the error.
@@ -16,7 +14,7 @@ While your program is running, you can use the [available devices endpoint](http
 
 For most player endpoints that accept a `deviceId` parameter, if you provide `nil` (which is the default), then the active device is targeted. If there is no *active* device, then the request will fail (even if there are *available* devices) because it isn't clear which device should be targeted for the command. Furthermore, providing the id of a non-active device will also cause the request to fail. In both cases, you must call [`SpotifyAPI.transferPlayback(to:play:)`](https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0CA2A0A25ScopeAuthorizationManagerRzrlE16transferPlayback2to4play7Combine12AnyPublisherVyyts5Error_pGSS_SbtF) first in order to transfer playback to an available device, thereby making it active. On exception to the latter rule is the [`SpotifyAPI.play(_:deviceId:`)](https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0CA2A0A25ScopeAuthorizationManagerRzrlE4play_8deviceId7Combine12AnyPublisherVyyts5Error_pGAA15PlaybackRequestV_SSSgtF) endpoint, which *does* allow you to provide the id of a non-active device, even if there is currently an active device. Calling this endpoint with a non-active device will automatically transfer playback to that device, thereby making it active.
 
-Below is a helper method for playing content on either the active device or the first available device found. It reduces the complexity of working with the `SpotifyAPI.play(_:deviceId:` endpoint. 
+Below is a helper method for playing content on either the active device or the first available device found. It reduces the complexity of working with the `SpotifyAPI.play(_:deviceId:)` endpoint. 
 
 ```swift
 extension SpotifyAPI where AuthorizationManager: SpotifyScopeAuthorizationManager {
@@ -148,4 +146,3 @@ let playbackRequest = PlaybackRequest(
     positionMS: 600_000
 )
 ```
-
