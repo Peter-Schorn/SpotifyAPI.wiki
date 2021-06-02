@@ -18,3 +18,21 @@ Used by [`ClientCredentialsFlowBackendManager`](https://peter-schorn.github.io/S
 
 Instead of creating your own backend server, you can use [SpotifyAPIServer](https://github.com/Peter-Schorn/SpotifyAPIServer), which can be deployed to heroku with a single click. It supports all three authorization flows described above. It is designed to be used with `AuthorizationCodeFlowProxyBackend`, `AuthorizationCodeFlowPKCEProxyBackend`, or `ClientCredentialsFlowProxyBackend`.
 
+## Creating Your Own Backend Server
+
+Each of the above protocols describes the functionality that your server must support. Each protocol has a conforming type suffixed with "proxy" which can make the requests to your server for you. For example, if you want to setup a server that can handle the authorization process for the [Authorization Code Flow](https://developer.spotify.com/documentation/general/guides/authorization-guide/#authorization-code-flow), then your frontend app should communicate with the server by either creating a custom type that conforms to [`AuthorizationCodeFlowBackend`](https://peter-schorn.github.io/SpotifyAPI/Protocols/AuthorizationCodeFlowBackend.html) or by using [`AuthorizationCodeFlowProxyBackend`](https://peter-schorn.github.io/SpotifyAPI/Structs/AuthorizationCodeFlowProxyBackend.html). You can then create an instance of `SpotifyAPI` as follows:
+
+```swift
+let spotifyAPI = SpotifyAPI(
+    authorizationManager: AuthorizationCodeFlowBackendManager(
+        backend: AuthorizationCodeFlowProxyBackend(  // or a custom type that conforms to `AuthorizationCodeFlowBackend`
+            clientId: "your client id",
+            tokensURL: tokensURL,
+            tokenRefreshURL: tokenRefreshURL
+        )
+    )
+)
+```
+
+When your server makes a request to the Spotify web API, any errors that are received, along with the headers and status code, should be forwarded directly to the caller, as `SpotifyAPI` already knows how to decode these errors.
+
