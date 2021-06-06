@@ -34,5 +34,8 @@ let spotifyAPI = SpotifyAPI(
 )
 ```
 
-When your server makes a request to the Spotify web API, any errors that are received, along with the headers and status code, should be forwarded directly to the caller, as `SpotifyAPI` already knows how to decode these errors.
+You can then authorize your app using the same process described in the README.
 
+### Errors
+
+When your server makes a request to the Spotify web API, any errors that are received, along with the headers and status code, should be forwarded directly to the caller, as `SpotifyAPI` already knows how to decode these errors.
