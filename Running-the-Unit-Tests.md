@@ -2,6 +2,8 @@
 * **[Testing on Linux](#testing-on-linux)**
 * **[Only Testing Your Backend Server](#only-testing-your-backend-server)**
 
+
+
 ## Testing on macOS
 
 In order to run the unit tests, you must first retrieve a client id and client secret by going to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard/login) and creating an app. You must add the following redirect URI:
