@@ -11,7 +11,7 @@ This library provides several convenience methods for requesting additional page
 
 ## Requesting Additional Pages of Results Serially
 
-**[`Publisher.extendPages(_:maxExtraPages:)`][5]**
+**`Publisher.extendPages(_:maxExtraPages:)`**
 
 This publisher extension can be chained with any publisher that returns a `PagingObject` or a  ` CursorPagingObject`.  It uses the `next` property of the paging object sent from the upstream publisher to request the next page of results. Each time an additional page is received, its `next` property is used to retrieve the next page of results, and so on, until `next` is `nil` or `maxExtraPages` is reached. This means that the next page will not be requested until the previous one is received and that the pages will always be returned in order.
 
@@ -91,7 +91,7 @@ completion: finished
 
 ## Requesting Additional Pages of Results Concurrently
 
-**[`Publisher.extendPagesConcurrently(_:maxExtraPages:)`][6]**
+**`Publisher.extendPagesConcurrently(_:maxExtraPages:)`**
 
 This publisher extension requests additional pages of results *concurrently*, which means it is much faster than the above method, which must wait for the previous page to be received before requesting the next page. **However, the order in which the pages are received is unpredictable.** If you need to wait all pages to be received before processing them, then always use this method.
 
@@ -180,7 +180,7 @@ completion: finished
 
 ## Collecting all Pages of Results
 
-**[`Publisher.collectAndSortByOffset()`][7]**
+**`Publisher.collectAndSortByOffset()`**
 
 This publisher waits for all pages to be received and then sorts them based on the page they were received in and returns just the items in the pages.
 
@@ -258,7 +258,7 @@ completion: finished
 
 ## Manually Requesting Specific Pages
 
-You can manually retrieve the next and previous page of a [`PagingObject`][3] by passing the  `next` and `previous` properties, respectively, into  [`SpotifyAPI.getFromHref(_:responseType:)`][8].
+You can manually retrieve the next and previous page of a [`PagingObject`][3] by passing the  `next` and `previous` properties, respectively, into  [`SpotifyAPI.getFromHref(_:responseType:)`][5].
 
 ```swift
 let dispatchGroup = DispatchGroup()
@@ -372,12 +372,8 @@ completion: finished
 
 
 
-[1]: https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0C12artistAlbums_6groups7country5limit6offset7Combine12AnyPublisherVyAA12PagingObjectVyAA5AlbumVGs5Error_pGAA0A14URIConvertible_p_SayAA0O4TypeOGSgSSSgSiSgAYtF
-[2]: https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0CA2A0A25ScopeAuthorizationManagerRzrlE14recentlyPlayed_5limit7Combine12AnyPublisherVyAA18CursorPagingObjectVyAA11PlayHistoryVGs5Error_pGAA13TimeReferenceOSg_SiSgtF
-[3]: https://peter-schorn.github.io/SpotifyAPI/Structs/PagingObject.html
-[4]: https://peter-schorn.github.io/SpotifyAPI/Structs/CursorPagingObject.html
-[5]: https://peter-schorn.github.io/SpotifyAPI/Extensions/Publisher.html#/s:7Combine9PublisherP13SpotifyWebAPIAD9Paginated6OutputRpzrlE11extendPages_08maxExtraI0AA03AnyB0VyAGs5Error_pGAD0cE0Cyqd__G_SiSgtAD0C20AuthorizationManagerRd__lF
-[6]: Publisher.extendPagesConcurrently(_:maxExtraPages:)
-
-[7]: Publisher.collectAndSortByOffset()
-[8]: https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0C11getFromHref_12responseType7Combine12AnyPublisherVyqd__s5Error_pGSS_qd__mtSeRd__lF
+[1]: https://spotify-api-docs.herokuapp.com/documentation/spotifywebapi/spotifyapi/artistalbums(_:groups:country:limit:offset:)
+[2]: https://spotify-api-docs.herokuapp.com/documentation/spotifywebapi/spotifyapi/recentlyplayed(_:limit:)
+[3]: https://spotify-api-docs.herokuapp.com/documentation/spotifywebapi/pagingobject
+[4]: https://spotify-api-docs.herokuapp.com/documentation/spotifywebapi/cursorpagingobject
+[5]: https://spotify-api-docs.herokuapp.com/documentation/spotifywebapi/spotifyapi/getfromhref(_:responsetype:)
