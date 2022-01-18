@@ -4,7 +4,7 @@ The `authorizationManager` property of the `SpotifyAPI` class is what contains t
 
 You must keep in mind the fact that the access token expires after an hour. This library automatically refreshes the access token when necessary, so you shouldn't have to worry about refreshing it manually, although you do have to make sure that you re-save the `authorizationManager` property to persistent storage every time this happens. This is why `SpotifyAPI` has an `authorizationManagerDidChange` `PassthroughSubject`, which emits any time that the authorization information changes. Subscribe to this publisher so that you can re-save `authorizationManager` to persistent storage every time this publisher emits. `SpotifyAPI` also has an `authorizationManagerDidDeauthorize` `PassthroughSubject` that emits whenever `SpotifyAPI.authorizationManager.deauthorize()` is called. Subscribe to this publisher in order to remove the authorization information from persistent storage.
 
-See also the full documentation for [SpotifyAPI.authorizationManagerDidChange](https://peter-schorn.github.io/SpotifyAPI/Classes/SpotifyAPI.html#/s:13SpotifyWebAPI0aC0C29authorizationManagerDidChange7Combine18PassthroughSubjectCyyts5NeverOGvp).
+See also the full documentation for [SpotifyAPI.authorizationManagerDidChange](https://spotify-api-docs.herokuapp.com/documentation/spotifywebapi/spotifyapi/authorizationmanagerdidchange).
 
 The authorization information is sensitive, so *never* save it to UserDefaults. Instead, you are encouraged to save it to the keychain or to encrypt it yourself and save it to a secure location. 
 
@@ -60,8 +60,8 @@ final class Spotify: ObservableObject {
     
     /// A cryptographically-secure random string used to ensure than an incoming
     /// redirect from Spotify was the result of a request made by this app, and
-    /// not an attacker. **This value should be regenerated after each**
-    /// **authorization process completes.**
+    /// not an attacker. **This value should be regenerated** **after each
+    /// authorization process completes.**
     var authorizationState = String.randomURLSafe(length: 128)
     
     /**
